@@ -6,14 +6,16 @@
 //   Candidate = { id, name, address, score, confidence }
 //
 // - 카카오 키는 wrangler secret(KAKAO_REST_KEY)으로만 받는다. 코드와 설정 파일에 넣지 않는다.
-// - 웹 페이지에서 온 요청(Origin: https://… 등)은 막는다. 확장의 백그라운드 요청은 Chrome이 Origin을 붙이지 않으므로
-//   Origin이 없거나 chrome-extension://이면 받는다. 이것은 다른 사이트가 이 서버를 가져다 쓰는 것을 막을 뿐,
+// - 웹 페이지에서 온 요청(Origin: https://… 등)은 막는다. 확장의 요청은 Origin이 chrome-extension://이고,
+//   host_permissions에 이 서버가 있던 예전 버전(0.1.0)은 Origin이 없다. 그래서 둘 다 받는다.
+//   확장에 권한이 없으므로 access-control-allow-origin 헤더를 빼면 확장이 응답을 읽지 못한다.
+//   이것은 다른 사이트가 이 서버를 가져다 쓰는 것을 막을 뿐,
 //   스크립트의 직접 호출까지 막지는 못한다. 그쪽은 IP별 요청 제한과 캐시로 막는다.
 // - 같은 요청의 결과는 하루 동안 캐시한다. 요청 내용(장소 이름, 좌표, 주소)을 기록하거나 저장하지 않는다.
 import { findPlace } from "./find.js";
 import { kakaoClient } from "./kakao.js";
 import { confidence } from "./match.js";
-import { byNameNearby, bySameBuilding, byNameAnywhere } from "./steps.js";
+import { byNameNearby, bySameBuilding, byShorterName, byNameAnywhere } from "./steps.js";
 
 const CACHE_SECONDS = 60 * 60 * 24;
 const MAX_CANDIDATES = 5;
@@ -73,6 +75,7 @@ export async function match(place, kakao) {
   const ranked = await findPlace(place, [
     byNameNearby(kakao),
     bySameBuilding(kakao),
+    byShorterName(kakao),
     byNameAnywhere(kakao),
   ]);
   const candidates = ranked.slice(0, MAX_CANDIDATES).map(toCandidate);
@@ -81,8 +84,12 @@ export async function match(place, kakao) {
   return status === "none" ? { status, candidates } : { status, kakao: best, candidates };
 }
 
+// 찾는 방법을 바꾸면 이 숫자를 올린다. 예전 방법으로 "없음"이 된 결과를 하루 동안 계속 주지 않게 한다.
+const CACHE_VERSION = "2";
+
 function cacheKey(place) {
   const params = new URLSearchParams({
+    v: CACHE_VERSION,
     name: place.name,
     x: place.x ?? "",
     y: place.y ?? "",

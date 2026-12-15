@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { byNameNearby, bySameBuilding, byNameAnywhere, categoryCode } from "../worker/src/steps.js";
+import {
+  byNameNearby,
+  bySameBuilding,
+  byShorterName,
+  byNameAnywhere,
+  categoryCode,
+} from "../worker/src/steps.js";
 
 // 부른 내용을 기록하고, 정해 둔 결과를 돌려주는 가짜 카카오 클라이언트
 function fakeKakao(results = {}) {
@@ -77,4 +83,16 @@ test("전국 이름 검색은 좌표가 없는 장소만 한다", async () => {
   assert.deepEqual(await byNameAnywhere(kakao)(place), []);
   await byNameAnywhere(kakao)({ ...place, x: null, y: null });
   assert.deepEqual(kakao.calls, [{ kind: "keyword", query: place.name, near: undefined }]);
+});
+
+test("줄인 이름은 300m 안에서만 찾고, 뺄 단어가 없거나 너무 짧아지면 찾지 않는다", async () => {
+  const kakao = fakeKakao({ keyword: [{ id: "1", place_name: "명랑부대찌개" }] });
+  const docs = await byShorterName(kakao)(place);
+  assert.deepEqual(docs, [{ id: "1", place_name: "명랑부대찌개", guess: true }]);
+  assert.equal(kakao.calls[0].query, "명랑부대찌개");
+  assert.equal(kakao.calls[0].near.radius, 300);
+  for (const other of [{ name: "부대옥" }, { name: "대전 문화공간" }, { x: null, y: null }]) {
+    assert.deepEqual(await byShorterName(kakao)({ ...place, ...other }), []);
+  }
+  assert.equal(kakao.calls.length, 1);
 });

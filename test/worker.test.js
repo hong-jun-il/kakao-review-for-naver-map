@@ -126,10 +126,31 @@ test("이름으로 확신하지 못하면 같은 건물의 같은 업종을 찾�
 });
 
 test("좌표가 있으면 못 찾아도 전국 검색으로 넘어가지 않는다", async () => {
-  kakaoReturns({ body: { documents: [] } }, { body: { documents: [] } });
+  kakaoReturns();
   const body = await (await worker.fetch(request(place), { KAKAO_REST_KEY: "k" })).json();
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
+  assert.ok(calls.every((c) => c.url.searchParams.get("x")));
   assert.deepEqual(body, { status: "none", candidates: [] });
+});
+
+test("끝 단어를 뺀 이름으로 찾은 장소는 바로 옆이어도 확신하지 않는다", async () => {
+  const doc = {
+    id: "7",
+    place_name: "청년모아",
+    road_address_name: "대전 중구 목중로70번길 15",
+    distance: "5",
+  };
+  kakaoReturns({}, {}, { body: { documents: [doc] } });
+  const query = {
+    ...place,
+    name: "청년모아 문화공간",
+    address: doc.road_address_name,
+    category: "복합문화공간",
+  };
+  const body = await (await worker.fetch(request(query), { KAKAO_REST_KEY: "k" })).json();
+  assert.equal(calls[2].url.searchParams.get("query"), "청년모아");
+  assert.equal(body.status, "low");
+  assert.equal(body.kakao.id, "7");
 });
 
 test("좌표가 없으면 이름으로 전국에서 찾는다", async () => {
@@ -166,4 +187,17 @@ test("요청 제한에 걸리면 429를 준다", async () => {
 test("예전 주소(/search)는 더 이상 받지 않는다", async () => {
   const res = await worker.fetch(new Request("https://relay.example/search?name=가게"), {});
   assert.equal(res.status, 404);
+});
+
+test("확장이 host_permissions 없이 읽을 수 있게, 성공과 오류 응답 모두 확장 출처를 허용한다", async () => {
+  const allowed = (res) => res.headers.get("access-control-allow-origin");
+  kakaoReturns({ status: 401 });
+  const env = { KAKAO_REST_KEY: "secret" };
+  const failed = await worker.fetch(request(place, EXT), env);
+  assert.equal(failed.status, 502);
+  assert.equal(allowed(failed), EXT);
+  kakaoReturns();
+  const ok = await worker.fetch(request(place, EXT), env);
+  assert.equal(ok.status, 200);
+  assert.equal(allowed(ok), EXT);
 });

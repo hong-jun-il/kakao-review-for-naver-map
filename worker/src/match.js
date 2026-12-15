@@ -53,6 +53,8 @@ export const LOW = 0.5;
 // 같은 건물이면 더하는 점수. 이름이 반쯤만 비슷해도(0.4) 같은 건물이면 확신 기준을 넘고,
 // 이름이 전혀 다른 같은 건물의 다른 가게(0.1)는 넘지 못하는 크기다.
 const SAME_BUILDING_BONUS = 0.25;
+// 짐작으로 찾은 장소(doc.guess)의 최고 점수. 확신 기준을 넘지 않아 별점이 붙지 않는다.
+const GUESS_MAX = HIGH - 0.01;
 
 // 주소에서 "도로명 건물번호"(망우로 203)를, 없으면 "동 번지"(중화동 208-33)를 꺼낸다.
 // 층·호수와 시·구 표기 차이("서울특별시"와 "서울")는 무시된다. "을지로3가"처럼 숫자 뒤에 글자가 붙으면 번호로 보지 않는다.
@@ -81,7 +83,7 @@ export function rank(place, documents) {
     const meters = doc.distance === undefined || doc.distance === "" ? NaN : Number(doc.distance);
     let score = nameScore(place.name, doc.place_name) * 0.7 + distanceScore(meters) * 0.3;
     if (sameBuilding(doc, place.address)) score += SAME_BUILDING_BONUS;
-    return { doc, score: Math.min(1, score) };
+    return { doc, score: Math.min(doc.guess ? GUESS_MAX : 1, score) };
   });
   scored.sort((a, b) => b.score - a.score);
   return scored;
