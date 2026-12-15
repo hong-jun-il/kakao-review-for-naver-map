@@ -125,6 +125,8 @@
     });
     bar.host.id = HOST_ID;
     current = { id, place, bar };
+    // 막대 넣을 자리를 기다리는 동안 먼저 묻는다.
+    lookup(id, place, bar);
 
     const spot = await waitForSpot();
     if (current?.id !== id) return;
@@ -142,7 +144,6 @@
       document.body.prepend(bar.host);
     }
     send("place");
-    lookup(id, place, bar);
   }
 
   // background에 같은 카카오 장소와 숫자를 묻는다. 오류는 background가 기억하지 않으므로, 다시 시도하면 새로 묻는다.

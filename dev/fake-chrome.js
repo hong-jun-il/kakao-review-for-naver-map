@@ -3,10 +3,10 @@
   window.chrome = {
     runtime: {
       getURL: (path) => `${location.origin}/${path}`,
-      // background.js의 lookup 대역. 상황별로 정해진 결과를 돌려준다.
+      // background.js 대역. match는 0.6초, 숫자까지 받는 lookup은 1.5초가 더 걸린다.
       sendMessage: async (message) => {
-        if (message?.type !== "lookup") return undefined;
-        await new Promise((r) => setTimeout(r, 600));
+        if (message?.type !== "match" && message?.type !== "lookup") return undefined;
+        await new Promise((r) => setTimeout(r, message.type === "lookup" ? 2100 : 600));
         const scenario = localStorage.getItem("dev:scenario") ?? "match";
         const candidates = {
           match: [

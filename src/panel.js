@@ -27,9 +27,9 @@ async function run() {
     return;
   }
   view.showLoading();
-  // 막대가 이미 요청했으면 background가 기억해 둔 결과를 그대로 받는다. 오류는 기억하지 않으므로 다시 시도하면 새로 묻는다.
+  // 별점은 필요 없으니 같은 장소만 묻는다(match). 막대가 이미 물었으면 그 결과를 같이 받는다. 오류는 기억하지 않으므로 다시 시도하면 새로 묻는다.
   const result = await chrome.runtime
-    .sendMessage({ type: "lookup", place })
+    .sendMessage({ type: "match", place })
     .catch(() => ({ status: "error" }));
   view.showResult(result);
 }

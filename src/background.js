@@ -5,8 +5,11 @@
 // - 카카오 로그인 쿠키를 보내지 않고, 요청 헤더를 꾸미지 않는다.
 // - 같은 장소 찾기(검색과 점수 매기기)는 모두 서버(config.js의 RELAY_URL, worker/)가 한다. 사용자는 카카오 키를 넣지 않는다.
 import { RELAY_URL } from "./config.js";
+import { readStats } from "./stats.js";
 
-const cache = new Map();
+// 네이버 장소 id → 같은 카카오 장소, 카카오 장소 id → 숫자. 진행 중인 요청도 여기 있어 같은 요청을 두 번 보내지 않는다.
+const matches = new Map();
+const statsById = new Map();
 
 // 서버에 네이버 장소를 보내고 같은 카카오 장소를 받는다. { status, kakao?, candidates }
 async function matchOnServer(place) {
@@ -20,8 +23,6 @@ async function matchOnServer(place) {
   return res.json();
 }
 
-const asCount = (v) => (Number.isFinite(Number(v)) && v !== null && v !== "" ? Number(v) : null);
-
 async function fetchStats(kakaoId) {
   try {
     const res = await fetch(
@@ -31,41 +32,60 @@ async function fetchStats(kakaoId) {
       },
     );
     if (!res.ok) return null;
-    const body = await res.json();
-    const score = body?.kakaomap_review?.score_set;
-    const stats = {
-      rating: asCount(score?.average_score),
-      reviews: asCount(score?.review_count),
-      blogs: asCount(body?.blog_review?.review_count),
-    };
-    return stats.rating === null && stats.reviews === null && stats.blogs === null ? null : stats;
+    return readStats(await res.json());
   } catch {
     return null;
   }
 }
 
-async function lookup(place) {
-  if (!RELAY_URL) return { status: "error" };
-  try {
-    const result = await matchOnServer(place);
-    // 같은 장소라고 확신할 때만 숫자를 불러온다. 다른 가게의 별점을 붙이지 않기 위해서다.
-    if (result.status !== "high") return result;
-    return { ...result, stats: await fetchStats(result.kakao.id) };
-  } catch {
-    return { status: "error" };
+// 기억해 둔 것이 있으면 그것을 주고, 없으면 새로 부른다. 실패한 결과는 기억하지 않아 다음에 다시 시도한다.
+function remember(cache, key, load, failed) {
+  if (!cache.has(key)) {
+    const pending = load().then((value) => {
+      if (failed(value)) cache.delete(key);
+      return value;
+    });
+    cache.set(key, pending);
   }
+  return cache.get(key);
 }
 
+/** 같은 카카오 장소만 찾는다. 옆 패널은 이것만 있으면 열 수 있어서 숫자를 기다리지 않는다. */
+function match(place) {
+  return remember(
+    matches,
+    place.id,
+    async () => {
+      try {
+        return RELAY_URL ? await matchOnServer(place) : { status: "error" };
+      } catch {
+        return { status: "error" };
+      }
+    },
+    (result) => result.status === "error",
+  );
+}
+
+/** 같은 카카오 장소를 찾고 막대에 보여 줄 숫자까지 붙인다. */
+async function lookup(place) {
+  const result = await match(place);
+  // 같은 장소라고 확신할 때만 숫자를 불러온다. 다른 가게의 별점을 붙이지 않기 위해서다.
+  if (result.status !== "high") return result;
+  const { id } = result.kakao;
+  const stats = await remember(
+    statsById,
+    id,
+    () => fetchStats(id),
+    (value) => value === null,
+  );
+  return { ...result, stats };
+}
+
+const handlers = { match, lookup };
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type !== "lookup" || !message.place?.id || !message.place?.name) return;
-  const { place } = message;
-  if (!cache.has(place.id)) cache.set(place.id, lookup(place));
-  cache.get(place.id).then((result) => {
-    // 일시적인 실패는 기억하지 않는다. 다음에 열 때 바로 다시 시도할 수 있게.
-    if (result.status === "error" || (result.status === "high" && !result.stats)) {
-      cache.delete(place.id);
-    }
-    sendResponse(result);
-  });
+  const handle = Object.hasOwn(handlers, message?.type ?? "") ? handlers[message.type] : null;
+  if (!handle || !message.place?.id || !message.place?.name) return;
+  handle(message.place).then(sendResponse);
   return true;
 });
