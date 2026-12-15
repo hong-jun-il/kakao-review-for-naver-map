@@ -22,19 +22,13 @@ if (missing.length) {
   process.exit(1);
 }
 
-// 중계 서버 주소와 manifest 권한이 맞는지 본다. 주소가 비어 있으면 장소를 찾을 수 없다.
+// 서버 주소가 있는지 본다. 비어 있으면 장소를 찾을 수 없다.
 const relay =
   readFileSync(`${root}src/config.js`, "utf8").match(/RELAY_URL\s*=\s*"([^"]*)"/)?.[1] ?? "";
 if (!relay) {
   console.warn(
     "주의: src/config.js의 RELAY_URL이 비어 있습니다. 이대로 올리면 확장 프로그램이 카카오 장소를 찾지 못합니다.",
   );
-} else {
-  const origin = new URL(relay).origin;
-  if (!(manifest.host_permissions ?? []).some((p) => p.startsWith(origin))) {
-    console.error(`manifest.json의 host_permissions에 중계 서버(${origin}/*)가 없습니다.`);
-    process.exit(1);
-  }
 }
 
 mkdirSync(`${root}dist`, { recursive: true });

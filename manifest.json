@@ -10,10 +10,7 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "host_permissions": [
-    "https://place.map.kakao.com/places/panel3/*",
-    "https://naver-kakao-reviews.nkrv.workers.dev/*"
-  ],
+  "host_permissions": ["https://place.map.kakao.com/places/panel3/*"],
   "background": {
     "service_worker": "src/background.js",
     "type": "module"
