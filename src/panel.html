@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>카카오맵 리뷰</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header id="bar">
+      <div class="place">
+        <strong id="place-name"></strong>
+        <span id="place-address"></span>
+      </div>
+      <div class="actions">
+        <a id="open-tab" target="_blank" rel="noopener" hidden>새 탭에서 열기</a>
+        <button id="close" type="button" aria-label="카카오맵 리뷰 패널 닫기">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main id="message"></main>
+    <iframe
+      id="kakao"
+      hidden
+      title="카카오맵 장소 페이지"
+      referrerpolicy="no-referrer"
+      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
+    ></iframe>
+    <script type="module" src="panel.js"></script>
+  </body>
+</html>

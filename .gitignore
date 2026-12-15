@@ -1,0 +1,8 @@
+node_modules/
+dist/
+storybook-static/
+worker/.wrangler/
+worker/.dev.vars
+.env*
+.DS_Store
+.claude/settings.local.json

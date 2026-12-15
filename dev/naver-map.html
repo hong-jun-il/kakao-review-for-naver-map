@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>네이버 지도 (개발용 흉내)</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        font:
+          14px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Apple SD Gothic Neo",
+          sans-serif;
+        background: #e8ede4;
+        overflow: hidden;
+      }
+      .nav {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 64px;
+        background: #fff;
+        border-right: 1px solid #ddd;
+      }
+      .search {
+        position: fixed;
+        left: 64px;
+        top: 0;
+        width: 400px;
+        height: 56px;
+        background: #fff;
+        border-bottom: 1px solid #ddd;
+      }
+      #entryIframe {
+        position: fixed;
+        left: 64px;
+        top: 56px;
+        width: 400px;
+        height: calc(100vh - 56px);
+        border: 0;
+        border-right: 1px solid #ddd;
+        background: #fff;
+      }
+      .devbar {
+        position: fixed;
+        right: 12px;
+        top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px;
+        font-size: 12px;
+        background: #fff;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
+      .devbar button {
+        font: inherit;
+      }
+    </style>
+    <script src="/dev/fake-chrome.js"></script>
+  </head>
+  <body>
+    <div class="nav"></div>
+    <div class="search"></div>
+    <iframe id="entryIframe" src="/restaurant/931296365/home" title="장소 패널"></iframe>
+    <div class="devbar" aria-label="개발용 상황 선택">
+      <strong>개발용 상황</strong>
+      <button data-s="match">같은 장소 찾음</button>
+      <button data-s="unsure">확실하지 않음</button>
+      <button data-s="none">찾지 못함</button>
+    </div>
+    <script>
+      document.querySelectorAll("[data-s]").forEach((b) =>
+        b.addEventListener("click", () => {
+          localStorage.setItem("dev:scenario", b.dataset.s);
+          location.reload();
+        }),
+      );
+    </script>
+    <script src="/src/side-panel.js"></script>
+  </body>
+</html>

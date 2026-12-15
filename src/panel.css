@@ -1,0 +1,157 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font:
+    13px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "Apple SD Gothic Neo",
+    "Malgun Gothic",
+    sans-serif;
+  color: #222;
+  background: #fff;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+header {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #eee;
+  background: #fafafa;
+}
+
+.place {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#place-name {
+  font-size: 14px;
+}
+
+#place-address {
+  color: #767676;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+a {
+  color: #2b6cdf;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #444;
+  cursor: pointer;
+}
+
+#close:hover {
+  background: #ececec;
+  color: #191919;
+}
+
+#close:focus-visible {
+  outline: 2px solid #2b6cdf;
+  outline-offset: 1px;
+}
+
+main {
+  padding: 20px 16px;
+  color: #444;
+}
+
+main:empty {
+  display: none;
+}
+
+main p {
+  margin: 0 0 12px;
+}
+
+main button {
+  font: inherit;
+  padding: 7px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+main button:hover {
+  background: #f3f3f3;
+}
+
+main .retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+main ul {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+main li button {
+  width: 100%;
+  text-align: left;
+  margin-bottom: 6px;
+}
+
+main li small {
+  color: #767676;
+}
+
+#kakao {
+  flex: 1;
+  width: 100%;
+  border: 0;
+}

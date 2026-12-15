@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>오봉집 상봉점 : 네이버</title>
+    <meta property="og:title" content="오봉집 상봉점 : 네이버" />
+    <style>
+      body {
+        margin: 0;
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Apple SD Gothic Neo",
+          sans-serif;
+        background: #fff;
+        color: #191919;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 16px;
+        color: #888;
+      }
+      /* 실제 네이버처럼 정보 묶음, 사진, 버튼을 품은 상자에 좌우 여백이 있다. */
+      .section {
+        padding: 0 16px;
+      }
+      .header {
+        padding: 8px 0 0;
+      }
+      .name {
+        display: inline-block;
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .meta a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .meta {
+        color: #555;
+      }
+      .photos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .photos div {
+        height: 220px;
+        border-radius: 10px;
+        background: #e7e8ec;
+      }
+      .chips {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin: 0 0 14px;
+      }
+      .chips div {
+        height: 52px;
+        border-radius: 26px;
+        background: #f1f2f4;
+      }
+      [role="tablist"] {
+        display: flex;
+        gap: 28px;
+        padding: 10px 16px;
+        border-bottom: 1px solid #eee;
+        color: #999;
+      }
+      [role="tab"]:first-child {
+        color: #191919;
+        font-weight: 700;
+      }
+    </style>
+    <script src="/dev/fake-chrome.js"></script>
+    <script>
+      // 실제 네이버 페이지처럼 따옴표 붙은 JSON 그대로 둔다. place-bar.js가 이 글자 모양을 읽는다.
+      // prettier-ignore
+      window.__APOLLO_STATE__ = {"PlaceDetailBase:931296365":{"name":"오봉집 상봉점","category":"보쌈","roadAddress":"서울 중랑구 망우로 297","coordinate":{"x":"127.0857","y":"37.5967"}}};
+    </script>
+  </head>
+  <body>
+    <div class="top"><span>&lt;</span><span>☆ ✕</span></div>
+    <!-- 실제 네이버(2026-12)처럼 #_title 없이, 정보 묶음과 사진, 버튼이 한 상자 안에 있다. -->
+    <div class="section">
+      <div class="header">
+        <div><span class="name">오봉집 상봉점</span></div>
+        <div>
+          <div class="meta">
+            보쌈 · ★4.41 · <a href="/restaurant/931296365/review/visitor">리뷰 312</a>
+          </div>
+          <div class="meta">영업 중 · 23:00에 영업 종료</div>
+        </div>
+      </div>
+      <div class="photos">
+        <div><img alt="" /></div>
+        <div><img alt="" /></div>
+      </div>
+      <div class="chips">
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+    </div>
+    <div role="tablist">
+      <span role="tab">홈</span><span role="tab">소식</span><span role="tab">메뉴</span
+      ><span role="tab">리뷰</span><span role="tab">사진</span><span role="tab">정보</span>
+    </div>
+    <script src="/src/bar-view.js"></script>
+    <script src="/src/place-bar.js"></script>
+  </body>
+</html>

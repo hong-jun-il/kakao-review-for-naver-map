@@ -1,0 +1,6 @@
+node_modules/
+dist/
+icons/
+worker/.wrangler/
+package-lock.json
+storybook-static/

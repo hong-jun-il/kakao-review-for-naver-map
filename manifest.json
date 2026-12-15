@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "네이버 카카오 후기 같이 보기",
+  "short_name": "후기 같이 보기",
+  "version": "0.1.0",
+  "description": "네이버 지도 장소 패널에 카카오맵 별점과 후기 수를 보여 주고, 누르면 옆에 카카오맵 후기 패널을 엽니다.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "host_permissions": [
+    "https://place.map.kakao.com/places/panel3/*",
+    "https://naver-kakao-reviews.nkrv.workers.dev/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://map.naver.com/*"],
+      "js": ["src/side-panel.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://pcmap.place.naver.com/*"],
+      "js": ["src/bar-view.js", "src/place-bar.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["src/panel.html"],
+      "matches": ["https://map.naver.com/*"]
+    }
+  ]
+}
